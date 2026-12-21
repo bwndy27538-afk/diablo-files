@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>استضافة ديابلو</title>
+<meta name="theme-color" content="#05040a">
+<meta property="og:title" content="استضافة ديابلو">
+<meta property="og:description" content="ارفع أي ملف، وخد اللينك في ثانية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&family=Noto+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05040a; --blood:#c1122c; --ember:#ff5a2b; --ink:#f4e9e6; --dim:#9c8d92; --line:rgba(193,18,44,.28); --card:rgba(16,8,14,.72);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Arabic',system-ui,-apple-system,sans-serif}
+body{min-height:100vh;max-width:430px;margin:0 auto;position:relative;overflow-x:hidden}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:
+  radial-gradient(80% 50% at 50% 0%, rgba(193,18,44,.22), transparent 70%),
+  radial-gradient(60% 40% at 10% 100%, rgba(255,90,43,.10), transparent 70%),
+  radial-gradient(50% 40% at 90% 80%, rgba(125,10,29,.16), transparent 70%);}
+.wrap{position:relative;z-index:2;padding:0 16px 120px}
+#gate{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:radial-gradient(70% 60% at 50% 40%, #12040a 0%, #05040a 70%);transition:opacity .8s ease, transform .8s ease}
+#gate.gone{opacity:0;transform:scale(1.08);pointer-events:none}
+.sigil{width:96px;height:96px;filter:drop-shadow(0 0 22px rgba(193,18,44,.65));animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.04)}}
+.gate-title{font-family:'Noto Kufi Arabic',sans-serif;font-weight:800;font-size:34px;letter-spacing:-1px;margin:0;
+  background:linear-gradient(180deg,#fff 0%,#ffd9d2 40%,#c1122c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 34px rgba(193,18,44,.35)}
+.gate-sub{margin:-12px 0 6px;color:var(--dim);font-size:13px;letter-spacing:2px}
+.gate-form{display:flex;flex-direction:column;gap:12px;width:min(320px,84vw);align-items:stretch}
+.pwbox input{width:100%;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(10,4,8,.85);
+  color:var(--ink);font-size:19px;letter-spacing:6px;text-align:center;outline:none;transition:.25s}
+.pwbox input:focus{border-color:rgba(193,18,44,.8);box-shadow:0 0 0 4px rgba(193,18,44,.12), 0 0 26px rgba(193,18,44,.25)}
+.pwbox input::placeholder{letter-spacing:1px;color:#5d4b50;font-size:15px}
+.btn-unlock{padding:15px;border-radius:16px;border:1px solid rgba(255,120,110,.35);cursor:pointer;font-family:'Noto Kufi Arabic',sans-serif;
+  font-weight:700;font-size:17px;color:#fff;background:linear-gradient(135deg,#8d0b20,#c1122c 55%,#ff5a2b);
+  box-shadow:0 10px 30px -10px rgba(193,18,44,.8);transition:.2s}
+.btn-unlock:active{transform:scale(.97)}
+.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.err{color:#ff8d8d;font-size:13px;text-align:center;min-height:18px}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 50%, #fff 0%, #ff5a2b 20%, #c1122c 45%, transparent 70%);opacity:0}
+.flash.go{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:0;transform:scale(.4)}25%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+header{display:flex;align-items:center;gap:12px;padding:20px 2px 12px;position:sticky;top:0;z-index:12;
+  background:linear-gradient(180deg,rgba(5,4,10,.96) 60%,rgba(5,4,10,0));backdrop-filter:blur(10px)}
+header .mini{width:40px;height:40px;flex:0 0 40px}
+header h1{font-family:'Noto Kufi Arabic',sans-serif;font-size:19px;margin:0;font-weight:800;letter-spacing:-.4px}
+header .cnt{margin-inline-start:auto;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(193,18,44,.1);font-size:13px;color:#ffcfc6;white-space:nowrap}
+header .cnt b{font-size:15px;color:#fff}
+.tabs{display:flex;gap:8px;margin:4px 0 16px;background:rgba(255,255,255,.03);padding:5px;border-radius:16px;border:1px solid rgba(255,255,255,.06)}
+.tabs button{flex:1;padding:11px;border:0;border-radius:12px;background:transparent;color:var(--dim);font-family:'Noto Kufi Arabic',sans-serif;
+  font-weight:700;font-size:14px;cursor:pointer;transition:.25s}
+.tabs button.on{background:linear-gradient(135deg,rgba(193,18,44,.9),rgba(255,90,43,.75));color:#fff;box-shadow:0 8px 22px -12px rgba(193,18,44,.9)}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:18px;backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.04)}
+.drop{position:relative;border:1.5px dashed rgba(193,18,44,.45);border-radius:18px;padding:26px 16px;text-align:center;
+  background:radial-gradient(60% 80% at 50% 0%, rgba(193,18,44,.12), transparent 70%);transition:.25s}
+.drop.hot{border-color:rgba(255,90,43,.9)}
+.drop h2{font-family:'Noto Kufi Arabic',sans-serif;font-size:17px;margin:0 0 6px}
+.drop p{margin:0 0 16px;color:var(--dim);font-size:13px;line-height:1.7}
+.pick{display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:16px;border:1px solid rgba(255,120,110,.3);
+  background:linear-gradient(135deg,#8d0b20,#c1122c 60%,#ff5a2b);color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;
+  font-size:16px;cursor:pointer;box-shadow:0 12px 34px -14px rgba(193,18,44,.95)}
+.limits{margin-top:14px;font-size:11.5px;color:#7d6d72;line-height:1.7}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:14px;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#c1122c,#ff5a2b);transition:width .2s}
+.upstate{margin-top:10px;font-size:12.5px;color:var(--dim);text-align:center}
+.result{margin-top:16px;border-radius:18px;border:1px solid rgba(47,191,113,.35);background:linear-gradient(180deg,rgba(47,191,113,.1),rgba(47,191,113,.03));padding:16px;display:none}
+.result.on{display:block;animation:pop .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.result .rt{display:flex;align-items:center;gap:8px;font-family:'Noto Kufi Arabic',sans-serif;font-size:14px;color:#8ff0bc;margin-bottom:10px}
+.linkbox{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:6px 6px 6px 12px}
+.linkbox input{flex:1;min-width:0;background:transparent;border:0;color:#ffe9e5;font-size:12.5px;outline:none;direction:ltr;text-align:left;padding:8px 0}
+.copy{padding:10px 16px;border-radius:11px;border:0;background:linear-gradient(135deg,#c1122c,#ff5a2b);color:#fff;font-family:'Noto Kufi Arabic',sans-serif;
+  font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
+.copy.done{background:linear-gradient(135deg,#1f8f52,#2fbf71)}
+.row2{display:flex;gap:8px;margin-top:10px}
+.row2 a,.row2 button{flex:1;text-align:center;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  color:var(--ink);font-size:13px;text-decoration:none;cursor:pointer;font-family:'Noto Sans Arabic',sans-serif}
+.sect{margin-top:22px}
+.sect h3{font-family:'Noto Kufi Arabic',sans-serif;font-size:15px;margin:0 0 10px;color:#ffd9d2;display:flex;align-items:center;gap:8px}
+.sect h3 span{font-size:12px;color:var(--dim);font-weight:400}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.025);margin-bottom:9px}
+.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:11px;flex:0 0 38px;color:#ffcfc6;
+  background:linear-gradient(135deg,rgba(193,18,44,.3),rgba(255,90,43,.18));border:1px solid rgba(255,120,110,.2)}
+.meta{flex:1;min-width:0}
+.meta b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+.meta small{color:var(--dim);font-size:11px}
+.mini-btns{display:flex;gap:6px}
+.mini-btns button{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#ffd9d2;font-size:14px;cursor:pointer}
+.empty{text-align:center;color:var(--dim);font-size:13px;padding:26px 0}
+.search{display:flex;gap:8px}
+.search input{flex:1;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(10,4,8,.8);color:var(--ink);font-size:14px;outline:none}
+.search button{padding:0 18px;border-radius:14px;border:0;background:linear-gradient(135deg,#8d0b20,#c1122c);color:#fff;font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;cursor:pointer}
+.song{display:flex;gap:12px;align-items:center;padding:9px;border-radius:14px;margin-top:9px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
+.song img{width:48px;height:48px;border-radius:11px;object-fit:cover;background:#1a1016;flex:0 0 48px}
+.song .st{flex:1;min-width:0}
+.song .st b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .st small{color:var(--dim);font-size:11px}
+.song button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,120,110,.35);background:rgba(193,18,44,.22);color:#fff;font-size:15px;cursor:pointer}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:430px;margin:0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(8,4,10,.98),rgba(8,4,10,.9));border-top:1px solid var(--line);display:none}
+.player.on{display:block}
+.player .pt{font-size:12.5px;color:#ffd9d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.player .pbar{height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}
+.player .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c1122c,#ff5a2b)}
+.player .pc{display:flex;align-items:center;gap:10px;margin-top:10px}
+.player .pc button{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#c1122c,#ff5a2b);color:#fff;font-size:16px;cursor:pointer}
+#qrm{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(3,2,6,.92);backdrop-filter:blur(8px);padding:20px}
+#qrm.on{display:flex}
+.qcard{background:#0b0509;border:1px solid var(--line);border-radius:24px;padding:22px;text-align:center;width:100%;max-width:330px}
+.qcard canvas{width:230px;height:230px;border-radius:14px;background:#fff;padding:10px}
+.qcard p{font-size:12px;color:var(--dim);word-break:break-all;direction:ltr;margin:14px 0 0}
+.qcard .qb{display:flex;gap:8px;margin-top:16px}
+.qcard .qb button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font-size:13px;cursor:pointer}
+footer{margin-top:34px;padding:22px 0 10px;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
+footer .sig{width:34px;height:34px;opacity:.9;margin-bottom:8px}
+.credit{font-family:'Noto Kufi Arabic',sans-serif;font-size:15px;letter-spacing:.5px;
+  background:linear-gradient(180deg,#fff,#ffb4a6 50%,#c1122c);-webkit-background-clip:text;background-clip:text;color:transparent}
+footer small{display:block;color:#5d4b50;font-size:10.5px;letter-spacing:3px;margin-top:6px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;z-index:60;
+  background:rgba(20,8,14,.96);border:1px solid var(--line);color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="veil"></div>
+<div class="flash" id="flash"></div>
+
+<div id="gate">
+  <svg class="sigil" viewBox="0 0 100 100" fill="none">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a2b"/><stop offset=".5" stop-color="#c1122c"/><stop offset="1" stop-color="#5d0a17"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="44" stroke="url(#g1)" stroke-width="1.4" opacity=".75"/>
+    <circle cx="50" cy="50" r="34" stroke="url(#g1)" stroke-width=".8" opacity=".4"/>
+    <path d="M50 18 L62 46 L50 82 L38 46 Z" fill="url(#g1)" opacity=".95"/>
+    <path d="M50 26 L56 44 L50 70 L44 44 Z" fill="#0a0409"/>
+    <path d="M22 50 L34 46 L30 62 Z" fill="url(#g1)" opacity=".7"/>
+    <path d="M78 50 L66 46 L70 62 Z" fill="url(#g1)" opacity=".7"/>
+    <circle cx="50" cy="50" r="3" fill="#ffb4a6"/>
+  </svg>
+  <h1 class="gate-title">استضافة ديابلو</h1>
+  <div class="gate-sub">DIABLO HOSTING</div>
+  <div class="gate-form">
+    <div class="pwbox"><input id="pw" type="password" inputmode="text" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر"></div>
+    <button class="btn-unlock" id="unlock">افتح البوابة</button>
+    <div class="err" id="gerr"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <header>
+    <svg class="mini" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="44" stroke="#c1122c" stroke-width="2" opacity=".7"/>
+      <path d="M50 18 L62 46 L50 82 L38 46 Z" fill="#c1122c"/>
+      <path d="M50 26 L56 44 L50 70 L44 44 Z" fill="#05040a"/>
+    </svg>
+    <h1>استضافة ديابلو</h1>
+    <div class="cnt">ملفاتك <b id="count">٠</b></div>
+  </header>
+
+  <div class="tabs">
+    <button id="tab-up" class="on">رفع واستضافة</button>
+    <button id="tab-song">أغاني</button>
+  </div>
+
+  <section id="pane-up">
+    <div class="card">
+      <div class="drop" id="drop">
+        <h2>ارفع أي ملف، بأي صيغة</h2>
+        <p>الملف يترفع على جيت هاب بتاعك ويرجعلك لينك جاهز مع زرار نسخ.</p>
+        <button class="pick" id="pick">اختار ملف</button>
+        <input type="file" id="file" style="display:none">
+        <div class="bar" id="bar"><i></i></div>
+        <div class="upstate" id="upstate"></div>
+        <div class="limits">لينك الملف بيفتح لأي حد معاه اللينك · أقصى حجم للملف الواحد ٢٥ ميجا (حد جيت هاب) · الملفات بتتحفظ في ريبو <span style="direction:ltr;display:inline-block">diablo-files</span></div>
+      </div>
+      <div class="result" id="result">
+        <div class="rt">✓ اترفع خلاص — اللينك جاهز</div>
+        <div class="linkbox"><input id="rlink" readonly><button class="copy" id="rcopy">نسخ</button></div>
+        <div class="row2">
+          <a id="ropen" target="_blank" rel="noopener">افتح</a>
+          <button id="rqr">QR</button>
+          <a id="rdl" target="_blank" rel="noopener">تحميل</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sect">
+      <h3>اللي رفعته <span id="subcount"></span></h3>
+      <div id="list"><div class="empty">لسه مفيش ملفات. ابدأ بأول ملف.</div></div>
+    </div>
+  </section>
+
+  <section id="pane-song" style="display:none">
+    <div class="card">
+      <div class="search"><input id="q" placeholder="دور على أغنية أو مطرب"><button id="go">بحث</button></div>
+      <div id="songs"><div class="empty">اكتب اسم الأغنية وادوس بحث.</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <svg class="sig" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="44" stroke="#c1122c" stroke-width="2.5" opacity=".8"/><path d="M50 16 L63 46 L50 84 L37 46 Z" fill="#c1122c"/><path d="M50 26 L56 44 L50 72 L44 44 Z" fill="#05040a"/></svg>
+    <div class="credit">الــــمطور 𝐵𝑜𝑑𝑎</div>
+    <small>DIABLO HOSTING</small>
+  </footer>
+</div>
+
+<div class="player" id="player">
+  <div class="pt" id="pt">—</div>
+  <div class="pbar"><i id="pbi"></i></div>
+  <div class="pc">
+    <button id="pbtn">▶</button>
+    <div style="font-size:11.5px;color:#9c8d92" id="ptime">0:00</div>
+    <div style="margin-inline-start:auto"><button id="pclose" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)">✕</button></div>
+  </div>
+</div>
+
+<div id="qrm"><div class="qcard">
+  <canvas id="qrc" width="460" height="460"></canvas>
+  <p id="qrl"></p>
+  <div class="qb"><button id="qclose">اقفل</button><button id="qsave">احفظ الصورة</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="qr.js"></script>
+<script>
+const API = 'https://diablo.boda-host.workers.dev';
+const $ = (s) => document.querySelector(s);
+const LS = { tok: 'dio.token', files: 'dio.files' };
+
+(function sky() {
+  const c = document.getElementById('sky'), x = c.getContext('2d');
+  let W = 0, H = 0, stars = [], embers = [];
+  function size() { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px'; }
+  function seed() {
+    stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 * devicePixelRatio, a: Math.random(), s: .0015 + Math.random() * .004 }));
+    embers = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (1 + Math.random() * 2.2) * devicePixelRatio, v: .12 + Math.random() * .5, a: .25 + Math.random() * .5 }));
+  }
+  size(); seed(); addEventListener('resize', () => { size(); seed(); });
+  let last = 0;
+  function frame(t) {
+    if (t - last > 33) {
+      last = t;
+      x.clearRect(0, 0, W, H);
+      for (const s of stars) { s.a += s.s; const al = .25 + .55 * Math.abs(Math.sin(s.a)); x.fillStyle = 'rgba(255,225,220,' + al + ')'; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 7); x.fill(); }
+      for (const e of embers) {
+        e.y -= e.v * devicePixelRatio; if (e.y < -6) { e.y = H + 6; e.x = Math.random() * W; }
+        const g = x.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 4);
+        g.addColorStop(0, 'rgba(255,120,60,' + e.a + ')'); g.addColorStop(1, 'rgba(193,18,44,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(e.x, e.y, e.r * 4, 0, 7); x.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900); }
+function fmtSize(b) { if (b < 1024) return b + ' بايت'; if (b < 1048576) return (b / 1024).toFixed(1) + ' ك.ب'; return (b / 1048576).toFixed(2) + ' م.ب'; }
+function ar(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+async function copyText(txt, btn) {
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  if (btn) { const old = btn.textContent; btn.textContent = '✓ اتنسخ'; btn.classList.add('done'); setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1500); }
+  else toast('اتنسخ');
+}
+const token = () => localStorage.getItem(LS.tok) || '';
+const files = () => { try { return JSON.parse(localStorage.getItem(LS.files) || '[]'); } catch (e) { return []; } };
+function saveFiles(arr) { localStorage.setItem(LS.files, JSON.stringify(arr)); render(); }
+
+$('#unlock').onclick = unlock;
+$('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+async function unlock() {
+  const p = $('#pw').value.trim();
+  if (!p) { $('#gerr').textContent = 'اكتب كلمة السر'; return; }
+  $('#unlock').disabled = true; $('#gerr').textContent = '';
+  try {
+    const r = await fetch(API + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p }) });
+    const j = await r.json();
+    if (!j.ok) { $('#gerr').textContent = 'كلمة السر غلط'; $('#pw').classList.add('shake'); setTimeout(() => $('#pw').classList.remove('shake'), 500); $('#pw').value = ''; $('#unlock').disabled = false; return; }
+    localStorage.setItem(LS.tok, j.token);
+    $('#flash').classList.add('go');
+    setTimeout(() => { $('#gate').classList.add('gone'); $('#app').style.display = 'block'; render(); loadServerList(); }, 420);
+  } catch (e) { $('#gerr').textContent = 'مش قادر أوصل للسيرفر'; $('#unlock').disabled = false; }
+}
+if (token()) { $('#gate').classList.add('gone'); $('#app').style.display = 'block'; render(); loadServerList(); }
+
+$('#tab-up').onclick = () => { $('#tab-up').classList.add('on'); $('#tab-song').classList.remove('on'); $('#pane-up').style.display = 'block'; $('#pane-song').style.display = 'none'; };
+$('#tab-song').onclick = () => { $('#tab-song').classList.add('on'); $('#tab-up').classList.remove('on'); $('#pane-up').style.display = 'none'; $('#pane-song').style.display = 'block'; };
+
+$('#pick').onclick = () => $('#file').click();
+$('#file').onchange = (e) => { const f = e.target.files[0]; if (f) upload(f); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(ev => $('#drop').addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.add('hot'); }));
+['dragleave', 'drop'].forEach(ev => $('#drop').addEventListener(ev, (e) => { e.preventDefault(); $('#drop').classList.remove('hot'); }));
+$('#drop').addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) upload(f); });
+
+function upload(file) {
+  if (!token()) { toast('سجّل الدخول الأول'); return; }
+  if (file.size > 25 * 1024 * 1024) { toast('الملف أكبر من ٢٥ ميجا'); $('#upstate').textContent = 'الملف ' + fmtSize(file.size) + ' — أكبر من الحد (٢٥ ميجا). جيت هاب مش بيقبل أكبر من كده في الرفع المباشر.'; return; }
+  const bar = $('#bar'), fill = bar.querySelector('i'), st = $('#upstate');
+  bar.classList.add('on'); fill.style.width = '4%'; st.textContent = 'بيرفع ' + file.name + ' …';
+  $('#result').classList.remove('on');
+  const fd = new FormData(); fd.append('file', file, file.name);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', API + '/api/up');
+  xhr.setRequestHeader('Authorization', 'Bearer ' + token());
+  xhr.upload.onprogress = (e) => { if (e.lengthComputable) fill.style.width = Math.max(4, Math.round(e.loaded / e.total * 100)) + '%'; };
+  xhr.onload = () => {
+    bar.classList.remove('on'); fill.style.width = '0%';
+    let j = {}; try { j = JSON.parse(xhr.responseText); } catch (e) {}
+    if (!j.ok) {
+      const map = { auth: 'الجلسة خلصت — اقفل وافتح بكلمة السر', 'too-big': 'الملف أكبر من ٢٥ ميجا', github: 'جيت هاب رفض الملف', empty: 'الملف فاضي' };
+      st.textContent = map[j.error] || ('فشل الرفع: ' + (j.error || xhr.status));
+      toast('الرفع فشل');
+      return;
+    }
+    st.textContent = '';
+    const item = { name: j.name, file: j.file, size: j.size, link: j.link, pages: j.pages, at: Date.now() };
+    const arr = files(); arr.unshift(item); saveFiles(arr);
+    showResult(item);
+    toast('اترفع ✓');
+  };
+  xhr.onerror = () => { bar.classList.remove('on'); st.textContent = 'الشبكة قطعت أثناء الرفع'; toast('الرفع فشل'); };
+  xhr.send(fd);
+}
+
+function showResult(it) {
+  $('#rlink').value = it.link;
+  $('#ropen').href = it.link;
+  $('#rdl').href = it.link + '?dl=1';
+  $('#rcopy').onclick = (e) => copyText(it.link, e.currentTarget);
+  $('#rqr').onclick = () => openQR(it.link, it.name);
+  $('#result').classList.add('on');
+  $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function render() {
+  const arr = files();
+  $('#count').textContent = ar(arr.length);
+  $('#subcount').textContent = arr.length ? '(' + ar(arr.length) + ')' : '';
+  const box = $('#list');
+  if (!arr.length) { box.innerHTML = '<div class="empty">لسه مفيش ملفات. ابدأ بأول ملف.</div>'; return; }
+  box.innerHTML = '';
+  arr.forEach((it) => {
+    const d = document.createElement('div'); d.className = 'item';
+    const ext = (it.name.split('.').pop() || '').slice(0, 4).toUpperCase();
+    d.innerHTML = '<div class="ico">' + (ext || 'DOC') + '</div>' +
+      '<div class="meta"><b>' + it.name.replace(/[<>&]/g, '') + '</b><small>' + fmtSize(it.size) + '</small></div>' +
+      '<div class="mini-btns"><button title="نسخ">⧉</button><button title="QR">▣</button><button title="فتح">↗</button></div>';
+    const bs = d.querySelectorAll('button');
+    bs[0].onclick = (e) => copyText(it.link, e.currentTarget);
+    bs[1].onclick = () => openQR(it.link, it.name);
+    bs[2].onclick = () => window.open(it.link, '_blank');
+    box.appendChild(d);
+  });
+}
+
+async function loadServerList() {
+  if (!token()) return;
+  try {
+    const r = await fetch(API + '/api/files', { headers: { authorization: 'Bearer ' + token() } });
+    const j = await r.json();
+    if (!j.ok) return;
+    const local = files(); const seen = new Set(local.map(x => x.link));
+    const add = j.files.filter(f => !seen.has(f.link)).map(f => ({ name: f.name, file: f.name, size: f.size, link: f.link, pages: f.pages, at: 0 }));
+    if (add.length) saveFiles(local.concat(add));
+  } catch (e) {}
+}
+
+function openQR(link) {
+  const q = QR.build(link, 'L');
+  const cv = $('#qrc'), ctx = cv.getContext('2d');
+  const n = q.size, cell = Math.floor(cv.width / (n + 8)), off = Math.floor((cv.width - cell * n) / 2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.modules[r][c]) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+  $('#qrl').textContent = link;
+  $('#qrm').classList.add('on');
+}
+$('#qclose').onclick = () => $('#qrm').classList.remove('on');
+$('#qsave').onclick = () => { const a = document.createElement('a'); a.download = 'diablo-qr.png'; a.href = $('#qrc').toDataURL('image/png'); a.click(); };
+$('#qrm').addEventListener('click', (e) => { if (e.target.id === 'qrm') $('#qrm').classList.remove('on'); });
+
+let hls = null, plainAudio = null, _ae = null;
+function loadHls(cb) {
+  if (window.Hls) return cb();
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+  s.onload = cb; s.onerror = cb; document.head.appendChild(s);
+}
+$('#go').onclick = search;
+$('#q').addEventListener('keydown', (e) => { if (e.key === 'Enter') search(); });
+async function search() {
+  const q = $('#q').value.trim(); if (!q) return;
+  const box = $('#songs'); box.innerHTML = '<div class="empty">بيدور…</div>';
+  try {
+    const r = await fetch(API + '/api/songs?q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (!j.ok || !j.songs.length) { box.innerHTML = '<div class="empty">مفيش نتايج. جرّب اسم تاني.</div>'; return; }
+    box.innerHTML = '';
+    j.songs.forEach(s => {
+      const d = document.createElement('div'); d.className = 'song';
+      const mm = Math.floor(s.dur / 60), ss = String(s.dur % 60).padStart(2, '0');
+      d.innerHTML = '<img src="' + (s.art || '') + '" loading="lazy">' +
+        '<div class="st"><b>' + s.title.replace(/[<>&]/g, '') + '</b><small>' + s.artist.replace(/[<>&]/g, '') + ' · ' + mm + ':' + ss + '</small></div>' +
+        '<button>▶</button>';
+      d.querySelector('button').onclick = () => play(s);
+      box.appendChild(d);
+    });
+  } catch (e) { box.innerHTML = '<div class="empty">مش قادر أجيب الأغاني دلوقتي.</div>'; }
+}
+function audioEl() {
+  if (_ae) return _ae;
+  _ae = new Audio(); _ae.preload = 'auto';
+  _ae.ontimeupdate = () => { if (_ae.duration) $('#pbi').style.width = (_ae.currentTime / _ae.duration * 100) + '%'; $('#ptime').textContent = fmtT(_ae.currentTime); };
+  return _ae;
+}
+async function play(s) {
+  $('#player').classList.add('on'); $('#pt').textContent = s.title + ' — ' + s.artist;
+  stopAudio();
+  const r = await fetch(API + '/api/resolve?id=' + encodeURIComponent(s.id));
+  const j = await r.json();
+  if (!j.ok) { toast('الأغنية مش راضية تشتغل'); return; }
+  const a = audioEl();
+  if (j.type === 'audio') { a.src = API + j.url; }
+  else {
+    await new Promise((res) => loadHls(res));
+    if (window.Hls && window.Hls.isSupported()) {
+      hls = new Hls();
+      hls.loadSource(API + j.url); hls.attachMedia(a);
+      hls.on(Hls.Events.ERROR, () => toast('مشكلة في التشغيل'));
+    } else { a.src = API + j.url; }
+  }
+  a.play().catch(() => toast('دوس ▶ للتشغيل'));
+  $('#pbtn').textContent = '❚❚';
+  $('#pbtn').onclick = () => { if (a.paused) { a.play(); $('#pbtn').textContent = '❚❚'; } else { a.pause(); $('#pbtn').textContent = '▶'; } };
+}
+function stopAudio() { if (hls) { hls.destroy(); hls = null; } if (_ae) { _ae.pause(); _ae.removeAttribute('src'); _ae.load(); } $('#pbi').style.width = '0%'; }
+function fmtT(t) { const m = Math.floor(t / 60), s = String(Math.floor(t % 60)).padStart(2, '0'); return m + ':' + s; }
+$('#pclose').onclick = () => { stopAudio(); $('#player').classList.remove('on'); };
+</script>
+</body>
+</html>
