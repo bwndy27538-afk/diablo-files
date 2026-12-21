@@ -322,6 +322,8 @@ footer small{display:block;color:#4f4247;font-size:9.5px;letter-spacing:4px;marg
 const API = 'https://diablo.boda-host.workers.dev';
 const $ = (s) => document.querySelector(s);
 const LS = { tok: 'dio.token', files: 'dio.files' };
+const LINK_HOST = 'boody.boda-host.workers.dev';
+const normLink = (l) => String(l || '').replace('diablo.boda-host.workers.dev', LINK_HOST);
 
 (function sky() {
   const c = document.getElementById('sky'), x = c.getContext('2d');
@@ -364,7 +366,7 @@ const files = () => {
   try {
     const raw = JSON.parse(localStorage.getItem(LS.files) || '[]');
     const seen = new Set();
-    return (Array.isArray(raw) ? raw : []).filter((x) => x && x.link && !seen.has(x.link) && seen.add(x.link));
+    return (Array.isArray(raw) ? raw : []).filter((x) => x && x.link && !seen.has(normLink(x.link)) && seen.add(normLink(x.link))).map((x) => Object.assign({}, x, { link: normLink(x.link) }));
   } catch (e) { return []; }
 };
 function saveFiles(arr) { localStorage.setItem(LS.files, JSON.stringify(arr)); render(); }
@@ -427,12 +429,13 @@ function upload(file) {
 }
 
 function showResult(it) {
-  $('#rlink').textContent = it.link;
-  $('#rlink').title = it.link;
-  $('#ropen').href = it.link;
-  $('#rdl').href = it.link + '?dl=1';
-  $('#rcopy').onclick = (e) => copyText(it.link, e.currentTarget);
-  $('#rqr').onclick = () => openQR(it.link, it.name);
+  const link = normLink(it.link);
+  $('#rlink').textContent = link;
+  $('#rlink').title = link;
+  $('#ropen').href = link;
+  $('#rdl').href = link + '?dl=1';
+  $('#rcopy').onclick = (e) => copyText(link, e.currentTarget);
+  $('#rqr').onclick = () => openQR(link, it.name);
   $('#result').classList.add('on');
   $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -454,9 +457,10 @@ function render() {
       '<div class="meta"><b>' + it.name.replace(/[<>&]/g, '') + '</b><small>' + fmtSize(it.size) + '</small></div>' +
       '<div class="mini-btns"><button title="نسخ">⧉</button><button title="QR">▣</button><button title="فتح">↗</button></div>';
     const bs = d.querySelectorAll('button');
-    bs[0].onclick = (e) => copyText(it.link, e.currentTarget);
-    bs[1].onclick = () => openQR(it.link, it.name);
-    bs[2].onclick = () => window.open(it.link, '_blank');
+    const rlink = normLink(it.link);
+    bs[0].onclick = (e) => copyText(rlink, e.currentTarget);
+    bs[1].onclick = () => openQR(rlink, it.name);
+    bs[2].onclick = () => window.open(rlink, '_blank');
     box.appendChild(d);
   });
   setCount(box.querySelectorAll('.item').length);
