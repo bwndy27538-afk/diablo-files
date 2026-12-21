@@ -72,13 +72,7 @@ body{min-height:100vh;max-width:430px;margin:0 auto;position:relative;overflow-x
   background:radial-gradient(circle at 50% 50%, #fff 0%, #ff5a2b 18%, #c1122c 42%, transparent 68%);opacity:0}
 .flash.go{animation:flash 1s ease-out}
 @keyframes flash{0%{opacity:0;transform:scale(.35)}22%{opacity:.92}100%{opacity:0;transform:scale(2.6)}}
-/* developer watermark: pinned to the top of the screen and travels with the page */
-.wm{flex:0 0 100%;order:-1;display:flex;align-items:center;justify-content:center;padding:0 0 9px}
-.wm b{font-family:'Noto Kufi Arabic',sans-serif;font-size:29px;font-weight:800;line-height:1.25;letter-spacing:.5px;
-  white-space:nowrap;background:linear-gradient(100deg,#fff 0%,#ffd9cf 26%,#ff8a5e 52%,#c1122c 76%,#ffc0b0 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(193,18,44,.6))}
-#gate .wm{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);padding:0 12px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 2px 12px;position:sticky;top:0;z-index:12;
+header{display:flex;align-items:center;gap:12px;padding:16px 2px 12px;position:sticky;top:0;z-index:12;
   background:linear-gradient(180deg,rgba(4,3,8,.97) 55%,rgba(4,3,8,.72) 85%,rgba(4,3,8,0));backdrop-filter:blur(14px)}
 .brand{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
   background:radial-gradient(circle at 30% 20%, rgba(255,90,43,.28), rgba(193,18,44,.14) 60%, transparent);
@@ -225,7 +219,6 @@ footer small{display:block;color:#4f4247;font-size:9.5px;letter-spacing:4px;marg
 <div class="flash" id="flash"></div>
 
 <div id="gate">
-  <div class="wm"><b>الــــمطور 𝐵𝑜𝑑𝑎</b></div>
   <div class="emblem"><div class="ring"></div><div class="ring2"></div>
   <svg class="sigil" viewBox="0 0 100 100" fill="none">
     <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a2b"/><stop offset=".5" stop-color="#c1122c"/><stop offset="1" stop-color="#5d0a17"/></linearGradient></defs>
@@ -249,7 +242,6 @@ footer small{display:block;color:#4f4247;font-size:9.5px;letter-spacing:4px;marg
 
 <div class="wrap" id="app" style="display:none">
   <header>
-    <div class="wm"><b>الــــمطور 𝐵𝑜𝑑𝑎</b></div>
     <div class="brand"><svg viewBox="0 0 100 100" fill="none">
       <circle cx="50" cy="50" r="44" stroke="#ff5a2b" stroke-width="2.4" opacity=".55"/>
       <path d="M50 16 L63 46 L50 84 L37 46 Z" fill="#c1122c"/>
