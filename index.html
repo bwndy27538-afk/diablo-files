@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>استضافة ديابلو</title>
-<!-- build: canplay-autoplay -->
+<!-- build: canplay-autoplay-2 -->
 <meta name="theme-color" content="#05040a">
 <meta property="og:title" content="استضافة ديابلو">
 <meta property="og:description" content="ارفع أي ملف، وخد اللينك في ثانية.">
@@ -422,7 +422,8 @@ async function search() {
 }
 function audioEl() {
   if (_ae) return _ae;
-  _ae = new Audio(); _ae.preload = 'auto';
+  _ae = new Audio(); _ae.preload = 'auto'; _ae.crossOrigin = 'anonymous';
+  _ae.style.display = 'none'; document.body.appendChild(_ae);
   _ae.ontimeupdate = () => { if (_ae.duration) $('#pbi').style.width = (_ae.currentTime / _ae.duration * 100) + '%'; $('#ptime').textContent = fmtT(_ae.currentTime); };
   return _ae;
 }
@@ -439,7 +440,7 @@ async function play(s) {
     if (window.Hls && window.Hls.isSupported()) {
       hls = new Hls();
       hls.loadSource(API + j.url); hls.attachMedia(a);
-      hls.on(Hls.Events.ERROR, () => toast('مشكلة في التشغيل'));
+      hls.on(Hls.Events.ERROR, (ev, d) => { document.title = 'HLSERR ' + (d && d.details) + ' ' + (d && d.fatal ? 'fatal' : 'warn'); toast('مشكلة في التشغيل'); });
     } else { a.src = API + j.url; }
   }
   let tried = false;
