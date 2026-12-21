@@ -128,8 +128,9 @@ header{display:flex;align-items:center;gap:12px;padding:16px 2px 12px;position:s
   border:1px solid rgba(53,209,138,.45);color:#8ff0bc;font-size:12px}
 .linkbox{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.09);
   border-radius:15px;padding:6px 6px 6px 12px}
-.linkbox input{flex:1;min-width:0;background:transparent;border:0;color:#ffe9e5;font-size:12px;outline:none;
-  direction:ltr;text-align:left;padding:9px 0;font-family:ui-monospace,Menlo,monospace}
+.linkbox .urltxt{flex:1;min-width:0;color:#ffe9e5;font-size:11.5px;line-height:1.65;outline:none;
+  direction:ltr;text-align:left;padding:8px 0;font-family:ui-monospace,Menlo,monospace;
+  word-break:break-all;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;unicode-bidi:plaintext}
 .copy{padding:11px 17px;border-radius:12px;border:0;background:linear-gradient(135deg,#c1122c,#ff5a2b);color:#fff;
   font-family:'Noto Kufi Arabic',sans-serif;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:.2s}
 .copy.done{background:linear-gradient(135deg,#1f9c5c,#35d18a);color:#04140c}
@@ -263,7 +264,7 @@ footer small{display:block;color:#4f4247;font-size:9.5px;letter-spacing:4px;marg
       </div>
       <div class="result" id="result">
         <div class="rt"><span class="tick">✓</span><b>اللينك جاهز</b></div>
-        <div class="linkbox"><input id="rlink" readonly><button class="copy" id="rcopy">نسخ</button></div>
+        <div class="linkbox"><div class="urltxt" id="rlink" dir="ltr"></div><button class="copy" id="rcopy">نسخ</button></div>
         <div class="row2">
           <a id="ropen" target="_blank" rel="noopener">افتح</a>
           <button id="rqr">QR</button>
@@ -353,7 +354,13 @@ async function copyText(txt, btn) {
   else toast('اتنسخ');
 }
 const token = () => localStorage.getItem(LS.tok) || '';
-const files = () => { try { return JSON.parse(localStorage.getItem(LS.files) || '[]'); } catch (e) { return []; } };
+const files = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS.files) || '[]');
+    const seen = new Set();
+    return (Array.isArray(raw) ? raw : []).filter((x) => x && x.link && !seen.has(x.link) && seen.add(x.link));
+  } catch (e) { return []; }
+};
 function saveFiles(arr) { localStorage.setItem(LS.files, JSON.stringify(arr)); render(); }
 
 $('#unlock').onclick = unlock;
@@ -407,13 +414,15 @@ function upload(file) {
     const arr = files(); arr.unshift(item); saveFiles(arr);
     showResult(item);
     toast('اترفع ✓');
+    loadServerList();
   };
   xhr.onerror = () => { bar.classList.remove('on'); st.textContent = 'الشبكة قطعت أثناء الرفع'; toast('الرفع فشل'); };
   xhr.send(fd);
 }
 
 function showResult(it) {
-  $('#rlink').value = it.link;
+  $('#rlink').textContent = it.link;
+  $('#rlink').title = it.link;
   $('#ropen').href = it.link;
   $('#rdl').href = it.link + '?dl=1';
   $('#rcopy').onclick = (e) => copyText(it.link, e.currentTarget);
@@ -422,12 +431,15 @@ function showResult(it) {
   $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function setCount(n) {
+  n = Number(n) || 0;
+  $('#count').textContent = ar(n);
+  $('#subcount').textContent = n ? '(' + ar(n) + ')' : '';
+}
 function render() {
   const arr = files();
-  $('#count').textContent = ar(arr.length);
-  $('#subcount').textContent = arr.length ? '(' + ar(arr.length) + ')' : '';
   const box = $('#list');
-  if (!arr.length) { box.innerHTML = '<div class="empty"><svg class="es" viewBox="0 0 100 100" fill="none"><path d="M50 14 L65 46 L50 86 L35 46 Z" stroke="#c1122c" stroke-width="3"/></svg>لسه مفيش ملفات<br>ابدأ بأول ملف فوق</div>'; return; }
+  if (!arr.length) { box.innerHTML = '<div class="empty"><svg class="es" viewBox="0 0 100 100" fill="none"><path d="M50 14 L65 46 L50 86 L35 46 Z" stroke="#c1122c" stroke-width="3"/></svg>لسه مفيش ملفات<br>ابدأ بأول ملف فوق</div>'; setCount(0); return; }
   box.innerHTML = '';
   arr.forEach((it) => {
     const d = document.createElement('div'); d.className = 'item';
@@ -441,6 +453,7 @@ function render() {
     bs[2].onclick = () => window.open(it.link, '_blank');
     box.appendChild(d);
   });
+  setCount(box.querySelectorAll('.item').length);
 }
 
 async function loadServerList() {
