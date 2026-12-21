@@ -472,9 +472,15 @@ async function loadServerList() {
     const r = await fetch(API + '/api/files', { headers: { authorization: 'Bearer ' + token() } });
     const j = await r.json();
     if (!j.ok) return;
-    const local = files(); const seen = new Set(local.map(x => x.link));
-    const add = j.files.filter(f => !seen.has(f.link)).map(f => ({ name: f.name, file: f.name, size: f.size, link: f.link, pages: f.pages, at: 0 }));
-    if (add.length) saveFiles(local.concat(add));
+    if (!Array.isArray(j.files)) return;
+    /* The server list is the truth. A row whose file is gone disappears here, and the
+       count is drawn from the same list, so the two can never drift apart. */
+    const prev = new Map(files().map((x) => [normLink(x.link), x]));
+    const merged = j.files.map((f) => {
+      const old = prev.get(normLink(f.link));
+      return { name: f.name, file: f.name, size: f.size, link: normLink(f.link), pages: f.pages, at: (old && old.at) || 0 };
+    });
+    saveFiles(merged);
   } catch (e) {}
 }
 
