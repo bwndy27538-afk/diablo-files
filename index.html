@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>استضافة ديابلو</title>
+<!-- build: canplay-autoplay -->
 <meta name="theme-color" content="#05040a">
 <meta property="og:title" content="استضافة ديابلو">
 <meta property="og:description" content="ارفع أي ملف، وخد اللينك في ثانية.">
@@ -441,7 +442,11 @@ async function play(s) {
       hls.on(Hls.Events.ERROR, () => toast('مشكلة في التشغيل'));
     } else { a.src = API + j.url; }
   }
-  a.play().catch(() => toast('دوس ▶ للتشغيل'));
+  let tried = false;
+  const go = () => { if (tried) return; tried = true; a.play().catch(() => { tried = false; toast('دوس ▶ للتشغيل'); }); };
+  a.addEventListener('canplay', go);
+  a.addEventListener('loadeddata', go);
+  setTimeout(go, 2500);
   $('#pbtn').textContent = '❚❚';
   $('#pbtn').onclick = () => { if (a.paused) { a.play(); $('#pbtn').textContent = '❚❚'; } else { a.pause(); $('#pbtn').textContent = '▶'; } };
 }
