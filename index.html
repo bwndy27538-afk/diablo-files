@@ -669,6 +669,14 @@ const LS = { tok: 'dio.token', files: 'dio.files' };
 const normLink = (l) => String(l || '').replace('diablo.boda-host.workers.dev', LINK_HOST);
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const store = (function () {
+  var mem = {}, ok = true;
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); } catch (e) { ok = false; }
+  return {
+    get: function (k) { try { return ok ? localStorage.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    set: function (k, v) { try { if (ok) localStorage.setItem(k, v); else mem[k] = v; } catch (e) { mem[k] = v; } }
+  };
+})();
 
 /* ---- background: stars + drifting embers, capped for weak phones ---- */
 (function sky() {
@@ -731,9 +739,11 @@ function toast(msg) {
   clearTimeout(toastH); toastH = setTimeout(() => t.classList.remove('on'), 1900);
 }
 function fmtSize(b) {
-  if (b < 1024) return b + ' بايت';
-  if (b < 1048576) return (b / 1024).toFixed(1) + ' ك.ب';
-  return (b / 1048576).toFixed(2) + ' م.ب';
+  let s;
+  if (b < 1024) s = b + ' بايت';
+  else if (b < 1048576) s = (b / 1024).toFixed(1) + ' ك.ب';
+  else s = (b / 1048576).toFixed(2) + ' م.ب';
+  return s.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 }
 const ar = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
@@ -772,7 +782,7 @@ function endBoot() {
   setTimeout(() => {
     const b = $('#boot');
     if (b) b.classList.add('done');
-    const tok = localStorage.getItem(LS.tok) || '';
+    const tok = store.get(LS.tok) || '';
     if (tok) enterApp(false); else $('#gate').classList.remove('gone');
   }, wait);
 }
@@ -801,7 +811,7 @@ function enterApp(animate) {
   loadServerList();
   setTimeout(() => { const s = document.querySelector('.reveal'); if (s) s.classList.add('in'); }, 420);
 }
-const token = () => localStorage.getItem(LS.tok) || '';
+const token = () => store.get(LS.tok) || '';
 async function unlock() {
   const p = $('#pw').value.trim();
   const btn = $('#unlock'), err = $('#gerr');
@@ -819,7 +829,7 @@ async function unlock() {
       pw.value = ''; btn.disabled = false; buzz(30);
       return;
     }
-    localStorage.setItem(LS.tok, j.token);
+    store.set(LS.tok, j.token);
     enterApp(true);
   } catch (e) {
     err.textContent = 'مش قادر أوصل للسيرفر، جرّب تاني';
@@ -918,14 +928,14 @@ function showResult(it) {
 /* ---- file store ---- */
 function files() {
   try {
-    const raw = JSON.parse(localStorage.getItem(LS.files) || '[]');
+    const raw = JSON.parse(store.get(LS.files) || '[]');
     const seen = new Set();
     return (Array.isArray(raw) ? raw : [])
       .filter((x) => x && x.link && !seen.has(normLink(x.link)) && seen.add(normLink(x.link)))
       .map((x) => Object.assign({}, x, { link: normLink(x.link) }));
   } catch (e) { return []; }
 }
-function saveFiles(arr) { try { localStorage.setItem(LS.files, JSON.stringify(arr)); } catch (e) {} render(); }
+function saveFiles(arr) { store.set(LS.files, JSON.stringify(arr)); render(); }
 function setCount(n) {
   n = Number(n) || 0;
   $('#count').textContent = ar(n);
@@ -993,7 +1003,7 @@ function audioEl() {
   };
   return audio;
 }
-const fmtT = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const fmtT = (t) => ar(Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'));
 function loadHls(cb) {
   if (window.Hls) return cb();
   const s = document.createElement('script');
@@ -1018,7 +1028,7 @@ async function search() {
       const d = document.createElement('div');
       d.className = 'song';
       d.style.animationDelay = Math.min(i * 40, 260) + 'ms';
-      const mm = Math.floor((s.dur || 0) / 60), ss = String((s.dur || 0) % 60).padStart(2, '0');
+      const mm = ar(Math.floor((s.dur || 0) / 60)), ss = ar(String((s.dur || 0) % 60).padStart(2, '0'));
       d.innerHTML = '<img src="' + esc(s.art || '') + '" loading="lazy" alt="">' +
         '<div class="st"><b>' + esc(s.title || '') + '</b><small>' + esc(s.artist || '') + ' · ' + mm + ':' + ss + '</small></div>' +
         '<button>▶</button>';
